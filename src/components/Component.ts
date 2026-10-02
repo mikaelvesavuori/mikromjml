@@ -1,0 +1,139 @@
+import { getDirectional, type Side } from '../application/render/attributes.js';
+import type { ChildProps, ComponentContext, GlobalData, MjmlNode } from '../interfaces/index.js';
+
+/**
+ * @description Function that renders a single MJML node into HTML. Injected
+ * into each component so it can delegate child rendering back to the engine
+ * without creating circular imports.
+ */
+export type RenderNodeFn = (
+  node: MjmlNode,
+  context: ComponentContext,
+  globalData: GlobalData,
+  props: ChildProps
+) => string;
+
+/**
+ * @description Data passed to a body component when instantiated.
+ */
+export interface BodyComponentInit {
+  node: MjmlNode;
+  attrs: Record<string, string>;
+  context: ComponentContext;
+  globalData: GlobalData;
+  props: ChildProps;
+  renderNode: RenderNodeFn;
+}
+
+/**
+ * @description Base class for all body (`<mj-body>` children) components.
+ * Provides attribute access, shorthand resolution, style building, and
+ * child rendering. Subclasses implement `render()`.
+ */
+export abstract class BodyComponent {
+  protected readonly node: MjmlNode;
+  protected readonly attrs: Record<string, string>;
+  protected readonly context: ComponentContext;
+  protected readonly globalData: GlobalData;
+  protected readonly props: ChildProps;
+  protected readonly renderNode: RenderNodeFn;
+
+  constructor(init: BodyComponentInit) {
+    this.node = init.node;
+    this.attrs = init.attrs;
+    this.context = init.context;
+    this.globalData = init.globalData;
+    this.props = init.props;
+    this.renderNode = init.renderNode;
+  }
+
+  public abstract render(): string;
+
+  protected get content(): string {
+    return this.node.content ?? '';
+  }
+
+  protected get children(): MjmlNode[] {
+    return this.node.children ?? [];
+  }
+
+  /**
+   * Get a resolved attribute by name, with a fallback default.
+   */
+  protected getAttribute(name: string, defaultValue = ''): string {
+    return this.attrs[name] ?? defaultValue;
+  }
+
+  /**
+   * Get a directional attribute (e.g. `padding-top`), falling back to the
+   * shorthand form (`padding`) — matching MJML's `getShorthandAttrValue`.
+   */
+  protected getShorthandAttrValue(base: string, side: Side): string {
+    return getDirectional(this.attrs, base, side);
+  }
+
+  /**
+   * Render all children, delegating to the engine's `renderNode` function.
+   * Each child receives appropriate `first/last/index/sibling` props and
+   * the context from `getChildContext()`. Comment nodes are skipped.
+   * `nonRawSiblings` excludes comment nodes (used for column width math).
+   */
+  protected renderChildren(children?: MjmlNode[]): string {
+    const nodes = children ?? this.children;
+    const childContext = this.getChildContext();
+    const nonRaw = nodes.filter((n) => n.tagName !== '' || n.comment === undefined).length;
+    const parts: string[] = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const child = nodes[i]!;
+      if (child.tagName === '' && child.comment !== undefined) continue;
+      const childProps: ChildProps = {
+        first: i === 0,
+        last: i === nodes.length - 1,
+        index: i,
+        sibling: nodes.length,
+        nonRawSiblings: nonRaw
+      };
+      parts.push(this.renderNode(child, childContext, this.globalData, childProps));
+    }
+    return parts.join('');
+  }
+
+  /**
+   * Context propagated to children. Override in container components
+   * (e.g. `mj-body` sets the container width).
+   */
+  protected getChildContext(): ComponentContext {
+    return this.context;
+  }
+}
+
+/**
+ * @description Base class for all head (`<mj-head>` children) components.
+ * Head components don't render HTML — they mutate `globalData` during the
+ * head-processing phase. Subclasses implement `handler()`.
+ */
+export abstract class HeadComponent {
+  protected readonly node: MjmlNode;
+  protected readonly attrs: Record<string, string>;
+  protected readonly globalData: GlobalData;
+
+  constructor(node: MjmlNode, attrs: Record<string, string>, globalData: GlobalData) {
+    this.node = node;
+    this.attrs = attrs;
+    this.globalData = globalData;
+  }
+
+  public abstract handler(): void;
+
+  protected get content(): string {
+    return this.node.content ?? '';
+  }
+
+  protected get children(): MjmlNode[] {
+    return this.node.children ?? [];
+  }
+
+  protected getAttribute(name: string, defaultValue = ''): string {
+    return this.attrs[name] ?? defaultValue;
+  }
+}

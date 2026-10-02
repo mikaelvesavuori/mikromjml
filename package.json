@@ -1,0 +1,68 @@
+{
+  "name": "mikromjml",
+  "description": "MikroMJML is the ultralight, zero-dependency MJML renderer that turns the most-used MJML tags into responsive email HTML — in kilobytes, not megabytes.",
+  "version": "1.0.0",
+  "author": "Mikael Vesavuori",
+  "license": "MIT",
+  "keywords": [
+    "mjml",
+    "email",
+    "html",
+    "responsive",
+    "renderer",
+    "zero-dependency",
+    "mikro"
+  ],
+  "main": "lib/index.js",
+  "module": "lib/index.mjs",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "require": "./lib/index.js",
+      "import": "./lib/index.mjs"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikaelvesavuori/mikromjml.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mikaelvesavuori/mikromjml/issues"
+  },
+  "homepage": "https://github.com/mikaelvesavuori/mikromjml",
+  "files": [
+    "/lib",
+    "!/lib/**/*.map",
+    "!/tests"
+  ],
+  "scripts": {
+    "start": "npx tsx src/index.ts",
+    "test": "npm run test:licenses && npm run test:types && npm run lint && npm run test:unit",
+    "test:types": "npx type-coverage --at-least 85 --strict --ignore-files \"tests/**/*.ts\" --ignore-files \"src/index.ts\"",
+    "test:licenses": "npx license-compliance --direct --allow \"MIT;ISC;0BSD;BSD-2-Clause;BSD-3-Clause;Apache-2.0;Unlicense;CC0-1.0\" --exclude \"@biomejs/biome\"",
+    "test:unit": "npx vitest run --coverage",
+    "test:watch": "npx vitest --watch",
+    "build": "npm run clean && tsup && mv dist lib",
+    "clean": "rm -rf lib && rm -rf dist",
+    "lint": "npx @biomejs/biome check --write ./src ./tests",
+    "lint:check": "npx @biomejs/biome check ./src ./tests",
+    "package": "npm pack",
+    "prepublishOnly": "npm run build",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2",
+    "@types/node": "24",
+    "@vitest/coverage-v8": "4",
+    "husky": "9",
+    "license-compliance": "latest",
+    "tsup": "8",
+    "type-coverage": "2",
+    "typescript": "6",
+    "vitest": "4"
+  },
+  "allowScripts": {
+    "esbuild@0.27.7": true
+  }
+}
