@@ -101,7 +101,7 @@ export class MjSection extends BodyComponent {
       if (!Number.isNaN(bw)) usable = container - bw * 2;
     }
     if (nonRaw === 0) return String(usable);
-    const explicitWidth = child.attributes['width'];
+    const explicitWidth = child.attributes.width;
     if (explicitWidth) {
       if (explicitWidth.endsWith('px')) return explicitWidth.replace('px', '');
       if (explicitWidth.endsWith('%')) {
