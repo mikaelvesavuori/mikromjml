@@ -1,9 +1,9 @@
+import { escapeHtml } from '../../application/render/escape.js';
 import { BodyComponent } from '../Component.js';
 
 /**
  * @description `<mj-divider>` — a horizontal rule. Supports border-width,
- * border-style, border-color, width, align, border, border-radius, padding,
- * container-background-color, and css-class.
+ * border-style, border-color, width, align, border, padding, and css-class.
  */
 export class MjDivider extends BodyComponent {
   public render(): string {
@@ -15,12 +15,12 @@ export class MjDivider extends BodyComponent {
     const padding = this.buildPadding();
     const cssClass = this.getAttribute('css-class');
 
-    const tableStyle = `border-top:${borderWidth} ${borderStyle} ${borderColor};width:${width};`;
+    const tableStyle = `border-top:${escapeHtml(borderWidth)} ${escapeHtml(borderStyle)} ${escapeHtml(borderColor)};width:${escapeHtml(width)};`;
     const alignStyle =
       align === 'center' ? 'margin:0 auto;' : align === 'right' ? 'margin:0 0 0 auto;' : '';
 
-    return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;${alignStyle}"${cssClass ? ` class="${cssClass}"` : ''}>
-      <tr><td style="font-size:0px;padding:${padding};word-break:break-word;">
+    return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;${alignStyle}"${cssClass ? ` class="${escapeHtml(cssClass)}"` : ''}>
+      <tr><td style="font-size:0px;padding:${escapeHtml(padding)};word-break:break-word;">
         <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="${tableStyle}">
           <tbody><tr><td style="font-size:0;line-height:0;">&nbsp;</td></tr></tbody>
         </table>

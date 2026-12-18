@@ -9,6 +9,7 @@ export {
   MjImage,
   MjPreview,
   MjRaw,
+  MjRawHead,
   MjSection,
   MjSpacer,
   MjStyle,

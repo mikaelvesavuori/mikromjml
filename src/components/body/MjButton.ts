@@ -1,3 +1,4 @@
+import { escapeHtml, safeUrl } from '../../application/render/escape.js';
 import { BodyComponent } from '../Component.js';
 
 /**
@@ -31,52 +32,52 @@ export class MjButton extends BodyComponent {
     const width = this.getAttribute('width');
 
     const tdStyle = [
-      `background-color:${bgColor}`,
-      `border-radius:${borderRadius}`,
+      `background-color:${escapeHtml(bgColor)}`,
+      `border-radius:${escapeHtml(borderRadius)}`,
       border,
-      `cursor:auto`,
-      verticalAlign !== 'middle' ? `vertical-align:${verticalAlign}` : '',
-      width ? `width:${width}` : ''
+      'cursor:auto',
+      verticalAlign !== 'middle' ? `vertical-align:${escapeHtml(verticalAlign)}` : '',
+      width ? `width:${escapeHtml(width)}` : ''
     ]
       .filter(Boolean)
       .join(';');
 
     const aStyle = [
-      `display:inline-block`,
-      `text-decoration:${textDecoration ?? 'none'}`,
-      `text-transform:${textTransform ?? 'none'}`,
-      `background-color:${bgColor}`,
-      `border-radius:${borderRadius}`,
-      `color:${color}`,
-      `font-family:${fontFamily}`,
-      `font-size:${fontSize}`,
-      `font-weight:${fontWeight}`,
-      `letter-spacing:${letterSpacing}`,
-      `line-height:${lineHeight}`,
-      `padding:${innerPadding}`
+      'display:inline-block',
+      `text-decoration:${escapeHtml(textDecoration || 'none')}`,
+      `text-transform:${escapeHtml(textTransform || 'none')}`,
+      `background-color:${escapeHtml(bgColor)}`,
+      `border-radius:${escapeHtml(borderRadius)}`,
+      `color:${escapeHtml(color)}`,
+      `font-family:${escapeHtml(fontFamily)}`,
+      `font-size:${escapeHtml(fontSize)}`,
+      `font-weight:${escapeHtml(fontWeight)}`,
+      letterSpacing ? `letter-spacing:${escapeHtml(letterSpacing)}` : '',
+      `line-height:${escapeHtml(lineHeight)}`,
+      `padding:${escapeHtml(innerPadding)}`
     ]
-      .filter((v) => v !== '' && !v.endsWith(':'))
+      .filter(Boolean)
       .join(';');
 
-    const tableStyle = `border-radius:${borderRadius};${width ? `width:${width};` : ''}cursor:auto;`;
+    const tableStyle = `border-radius:${escapeHtml(borderRadius)};${width ? `width:${escapeHtml(width)};` : ''}cursor:auto;`;
     const tableAlign = align === 'center' ? 'center' : align === 'right' ? 'right' : 'left';
 
     const inner = href
-      ? `<a href="${href}"${target ? ` target="${target}"` : ''}${rel ? ` rel="${rel}"` : ''} style="${aStyle}">${this.content}</a>`
+      ? `<a href="${safeUrl(href)}"${target ? ` target="${escapeHtml(target)}"` : ''}${rel ? ` rel="${escapeHtml(rel)}"` : ''} style="${aStyle}">${this.content}</a>`
       : `<span style="${aStyle}">${this.content}</span>`;
 
-    return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="${tableStyle}" align="${tableAlign}"${cssClass ? ` class="${cssClass}"` : ''}>
-      <tr><td align="${align}" bgcolor="${bgColor}" style="${tdStyle}">${inner}</td></tr>
+    return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="${tableStyle}" align="${tableAlign}"${cssClass ? ` class="${escapeHtml(cssClass)}"` : ''}>
+      <tr><td align="${escapeHtml(align)}" bgcolor="${escapeHtml(bgColor)}" style="${tdStyle}">${inner}</td></tr>
     </table>`;
   }
 
   private buildBorder(): string {
     const parts: string[] = [];
     const border = this.getAttribute('border');
-    if (border) parts.push(`border:${border}`);
+    if (border) parts.push(`border:${escapeHtml(border)}`);
     for (const side of ['top', 'right', 'bottom', 'left']) {
       const v = this.getAttribute(`border-${side}`);
-      if (v) parts.push(`border-${side}:${v}`);
+      if (v) parts.push(`border-${side}:${escapeHtml(v)}`);
     }
     return parts.join(';');
   }

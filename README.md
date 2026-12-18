@@ -97,7 +97,7 @@ const result = await mjml2html({
 
 ### Head components
 
-`mj-head`, `mj-attributes` (incl. `mj-all`, `mj-class`, per-tag defaults), `mj-style`, `mj-title`, `mj-preview`, `mj-font`, `mj-breakpoint`
+`mj-head`, `mj-attributes` (incl. `mj-all`, `mj-class`, per-tag defaults), `mj-style`, `mj-title`, `mj-preview`, `mj-font`, `mj-breakpoint`, `mj-raw`
 
 ## Error handling
 

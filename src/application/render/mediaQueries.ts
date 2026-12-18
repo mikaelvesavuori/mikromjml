@@ -7,7 +7,7 @@ import type { GlobalData } from '../../interfaces/index.js';
  * hyphens to match upstream MJML's `getColumnClass`.
  */
 export function getColumnClass(width: string, unit: 'px' | '%'): string {
-  const numeric = unit === '%' ? parseFloat(width).toString() : width;
+  const numeric = parseFloat(width).toString();
   const normalised = numeric.replace(/\./g, '-');
   return unit === '%' ? `mj-column-per-${normalised}` : `mj-column-px-${normalised}`;
 }

@@ -1,10 +1,16 @@
+import { escapeHtml } from '../../application/render/escape.js';
 import {
   addMediaQuery,
   autoColumnWidth,
   getColumnClass,
   parseWidth
 } from '../../application/render/mediaQueries.js';
-import { BodyComponent } from '../Component.js';
+import {
+  BodyComponent,
+  buildChildProps,
+  isRenderableNode,
+  renderCommentNode
+} from '../Component.js';
 
 /**
  * @description `<mj-column>` — the responsive layout unit. Auto-splits the
@@ -20,15 +26,12 @@ export class MjColumn extends BodyComponent {
     const className = getColumnClass(widthValue, unit);
 
     // Register the media query for this column class (desktop width override).
-    if (unit === '%') {
-      addMediaQuery(className, widthValue, '%', this.globalData);
-    } else {
-      addMediaQuery(className, widthValue, 'px', this.globalData);
-    }
+    addMediaQuery(className, widthValue, unit, this.globalData);
 
     const cssClass = this.getAttribute('css-class');
     const vAlign = this.getAttribute('vertical-align', 'top');
-    const direction = this.getAttribute('direction', this.context.direction);
+    const direction =
+      this.getAttribute('direction', this.context.direction) === 'rtl' ? 'rtl' : 'ltr';
     const bgColor = this.getAttribute('background-color');
     const classes = [className, 'mj-outlook-group-fix'];
     if (cssClass) classes.push(cssClass);
@@ -38,18 +41,18 @@ export class MjColumn extends BodyComponent {
       'text-align:left',
       `direction:${direction}`,
       'display:inline-block',
-      `vertical-align:${vAlign}`,
+      `vertical-align:${escapeHtml(vAlign)}`,
       'width:100%',
-      bgColor ? `background-color:${bgColor}` : ''
+      bgColor ? `background-color:${escapeHtml(bgColor)}` : ''
     ]
       .filter(Boolean)
       .join(';');
 
-    const tableStyle = `vertical-align:top;${bgColor ? `background-color:${bgColor};` : ''}`;
+    const tableStyle = `vertical-align:top;${bgColor ? `background-color:${escapeHtml(bgColor)};` : ''}`;
 
     const rowsHtml = this.renderRows();
 
-    return `<div class="${classes.join(' ')}" style="${divStyle};">
+    return `<div class="${classes.map(escapeHtml).join(' ')}" style="${divStyle};">
       <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="${tableStyle}" width="100%">
         <tbody>
           ${rowsHtml}
@@ -60,22 +63,24 @@ export class MjColumn extends BodyComponent {
 
   /**
    * Render each child in its own `<tr><td>`. The td padding comes from the
-   * column's padding attribute (default `10px 25px`). The td alignment
-   * is inherited from the child or defaults to left.
+   * column's padding attribute (default `10px 25px`). Comment nodes are
+   * emitted verbatim as HTML comments when kept; they never affect the
+   * `first`/`last`/`index` props of the element children.
    */
   private renderRows(): string {
     const nodes = this.children;
+    const propsList = buildChildProps(nodes);
     const parts: string[] = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const child = nodes[i]!;
-      if (child.tagName === '' && child.comment !== undefined) continue;
-      const childProps = {
-        first: i === 0,
-        last: i === nodes.length - 1,
-        index: i,
-        sibling: nodes.length,
-        nonRawSiblings: nodes.length
-      };
+    let propIndex = 0;
+    for (const child of nodes) {
+      if (!isRenderableNode(child)) {
+        if (this.globalData.keepComments && child.comment !== undefined) {
+          parts.push(renderCommentNode(child));
+        }
+        continue;
+      }
+      const childProps = propsList[propIndex]!;
+      propIndex += 1;
       const childHtml = this.renderNode(child, this.getChildContext(), this.globalData, childProps);
       // mj-raw is a passthrough — insert without the padded <td> wrapper.
       if (child.tagName === 'mj-raw') {
@@ -86,7 +91,7 @@ export class MjColumn extends BodyComponent {
       const padRight = this.getShorthandAttrValue('padding', 'right') || '25px';
       const padBottom = this.getShorthandAttrValue('padding', 'bottom') || '10px';
       const padLeft = this.getShorthandAttrValue('padding', 'left') || '25px';
-      const tdStyle = `font-size:0px;padding:${padTop} ${padRight} ${padBottom} ${padLeft};word-break:break-word;`;
+      const tdStyle = `font-size:0px;padding:${escapeHtml(padTop)} ${escapeHtml(padRight)} ${escapeHtml(padBottom)} ${escapeHtml(padLeft)};word-break:break-word;`;
       parts.push(`<tr><td align="left" style="${tdStyle}">
           ${childHtml}
         </td></tr>`);

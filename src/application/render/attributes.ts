@@ -40,11 +40,11 @@ export function expandShorthand(value: string): Record<Side, string> | null {
 /**
  * @description Resolve the final attribute set for a node by merging layers in
  * precedence order (lowest to highest):
- *   1. `defaultAttributes[tagName]` (from `<mj-attributes><mj-text .../>`)
- *   2. `mj-class` bundles (from `classes[name]` for each class in `mj-class`)
- *   3. `classesDefault[parentMjClass][tagName]` (mj-class children)
- *   4. inline attributes on the tag (minus `mj-class`)
- * The `mj-all` defaults act as a base layer (globalAttributes) applied first.
+ *   1. `defaultAttributes['mj-all']` (from `<mj-all .../>`)
+ *   2. `defaultAttributes[tagName]` (from `<mj-text .../>` inside `<mj-attributes>`)
+ *   3. `mj-class` bundles (from `classes[name]` for each class in `mj-class`)
+ *   4. `classesDefault[mjClass][tagName]` (per-tag defaults inside `<mj-class>` children)
+ *   5. inline attributes on the tag (minus `mj-class`)
  */
 export function resolveAttributes(node: MjmlNode, globalData: GlobalData): Record<string, string> {
   const tagName = node.tagName;

@@ -1,3 +1,4 @@
+import type { GlobalData, MjmlNode } from '../interfaces/index.js';
 import { MjBody } from './body/MjBody.js';
 import { MjButton } from './body/MjButton.js';
 import { MjColumn } from './body/MjColumn.js';
@@ -10,18 +11,24 @@ import { MjText } from './body/MjText.js';
 import { MjWrapper } from './body/MjWrapper.js';
 import type {
   BodyComponent as BodyComponentBase,
+  BodyComponentInit,
   HeadComponent as HeadComponentBase
 } from './Component.js';
 import { MjAttributes } from './head/MjAttributes.js';
-import { MjBreakpoint, MjFont, MjPreview, MjStyle, MjTitle } from './head/MjHeadSimple.js';
+import {
+  MjBreakpoint,
+  MjFont,
+  MjPreview,
+  MjRawHead,
+  MjStyle,
+  MjTitle
+} from './head/MjHeadSimple.js';
 
-type BodyComponentClass = new (
-  init: ConstructorParameters<typeof BodyComponentBase>[0]
-) => BodyComponentBase;
+type BodyComponentClass = new (init: BodyComponentInit) => BodyComponentBase;
 type HeadComponentClass = new (
-  node: ConstructorParameters<typeof HeadComponentBase>[0],
-  attrs: ConstructorParameters<typeof HeadComponentBase>[1],
-  globalData: ConstructorParameters<typeof HeadComponentBase>[2]
+  node: MjmlNode,
+  attrs: Record<string, string>,
+  globalData: GlobalData
 ) => HeadComponentBase;
 
 export const bodyComponents: Record<string, BodyComponentClass> = {
@@ -43,7 +50,8 @@ export const headComponents: Record<string, HeadComponentClass> = {
   'mj-title': MjTitle,
   'mj-preview': MjPreview,
   'mj-font': MjFont,
-  'mj-breakpoint': MjBreakpoint
+  'mj-breakpoint': MjBreakpoint,
+  'mj-raw': MjRawHead
 };
 
 export {
@@ -57,6 +65,7 @@ export {
   MjImage,
   MjPreview,
   MjRaw,
+  MjRawHead,
   MjSection,
   MjSpacer,
   MjStyle,

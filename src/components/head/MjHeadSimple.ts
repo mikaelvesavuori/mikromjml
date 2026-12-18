@@ -1,22 +1,26 @@
+import { decodeXmlEntities } from '../../application/parser/XmlParser.js';
+import { sanitizeCssLength } from '../../application/render/escape.js';
 import { HeadComponent } from '../Component.js';
 
 /**
  * @description `<mj-title>` — sets the email's title (used for the document
  * `<title>` tag and as the accessibility `aria-label` on the wrapper div).
+ * The content is plain text: XML entities are decoded here and the value is
+ * HTML-escaped again by the skeleton / body renderer on output.
  */
 export class MjTitle extends HeadComponent {
   public handler(): void {
-    this.globalData.title = this.content;
+    this.globalData.title = decodeXmlEntities(this.content);
   }
 }
 
 /**
  * @description `<mj-preview>` — sets the inbox preview text, rendered as a
- * hidden div at the top of the body.
+ * hidden div at the top of the body. Plain text like `<mj-title>`.
  */
 export class MjPreview extends HeadComponent {
   public handler(): void {
-    this.globalData.preview = this.content;
+    this.globalData.preview = decodeXmlEntities(this.content);
   }
 }
 
@@ -26,7 +30,7 @@ export class MjPreview extends HeadComponent {
  */
 export class MjBreakpoint extends HeadComponent {
   public handler(): void {
-    const width = this.getAttribute('width', '480px');
+    const width = sanitizeCssLength(this.getAttribute('width', '480px'), '480px');
     this.globalData.breakpoint = width;
   }
 }
@@ -56,6 +60,20 @@ export class MjStyle extends HeadComponent {
     const content = this.content || '';
     if (content) {
       this.globalData.style.push(content);
+    }
+  }
+}
+
+/**
+ * @description `<mj-raw>` inside `<mj-head>` — passes its inner content
+ * verbatim into the document `<head>`. Used for meta tags, tracking code,
+ * or custom markup that must live in the head.
+ */
+export class MjRawHead extends HeadComponent {
+  public handler(): void {
+    const content = this.content || '';
+    if (content) {
+      this.globalData.headRaw.push(content);
     }
   }
 }

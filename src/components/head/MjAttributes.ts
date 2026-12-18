@@ -7,7 +7,8 @@ import { HeadComponent } from '../Component.js';
  * - `<mj-all font-family="Arial" />` → applies as a base layer to all components
  * - `<mj-class name="blue" color="blue" />` → defines a reusable class bundle
  * - `<mj-text padding="0" />` → per-tag defaults
- * Resolution order: inline > mj-attributes per-tag > mj-class > mj-all.
+ * Resolution order (lowest to highest precedence):
+ *   mj-all defaults < per-tag defaults < mj-class bundles < inline attributes.
  */
 export class MjAttributes extends HeadComponent {
   public handler(): void {

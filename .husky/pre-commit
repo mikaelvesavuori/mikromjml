@@ -1,1 +1,1 @@
-npx tsc && npm test && npm run build && npm run lint && git add -A
+npx tsc --noEmit && npm test && npm run build && npm run lint:check

@@ -17,7 +17,8 @@ function makeGlobalData(): GlobalData {
     title: '',
     forceOWADesktop: false,
     lang: 'und',
-    dir: 'auto'
+    dir: 'auto',
+    keepComments: true
   };
 }
 

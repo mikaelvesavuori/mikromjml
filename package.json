@@ -1,7 +1,7 @@
 {
   "name": "mikromjml",
   "description": "MikroMJML is the ultralight, zero-dependency MJML renderer that turns the most-used MJML tags into responsive email HTML — in kilobytes, not megabytes.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Mikael Vesavuori",
   "license": "MIT",
   "keywords": [
@@ -18,10 +18,19 @@
   "types": "lib/index.d.ts",
   "exports": {
     ".": {
-      "types": "./lib/index.d.ts",
-      "require": "./lib/index.js",
-      "import": "./lib/index.mjs"
+      "import": {
+        "types": "./lib/index.d.mts",
+        "default": "./lib/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
+      }
     }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
   },
   "repository": {
     "type": "git",
@@ -32,9 +41,8 @@
   },
   "homepage": "https://github.com/mikaelvesavuori/mikromjml",
   "files": [
-    "/lib",
-    "!/lib/**/*.map",
-    "!/tests"
+    "lib",
+    "!lib/**/*.map"
   ],
   "scripts": {
     "start": "npx tsx src/index.ts",
@@ -43,7 +51,7 @@
     "test:licenses": "npx license-compliance --direct --allow \"MIT;ISC;0BSD;BSD-2-Clause;BSD-3-Clause;Apache-2.0;Unlicense;CC0-1.0\" --exclude \"@biomejs/biome\"",
     "test:unit": "npx vitest run --coverage",
     "test:watch": "npx vitest --watch",
-    "build": "npm run clean && tsup && mv dist lib",
+    "build": "npm run clean && tsup",
     "clean": "rm -rf lib && rm -rf dist",
     "lint": "npx @biomejs/biome check --write ./src ./tests",
     "lint:fix": "npx @biomejs/biome lint --write --unsafe ./src ./tests",
@@ -54,10 +62,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2",
-    "@types/node": "24",
+    "@types/node": "^26",
     "@vitest/coverage-v8": "4",
     "husky": "9",
-    "license-compliance": "latest",
+    "license-compliance": "^4.0.0",
     "tsup": "8",
     "type-coverage": "2",
     "typescript": "6",

@@ -82,6 +82,7 @@ export interface GlobalData {
   forceOWADesktop: boolean;
   lang: string;
   dir: string;
+  keepComments: boolean;
 }
 
 /**

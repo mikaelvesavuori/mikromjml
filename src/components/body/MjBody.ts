@@ -1,3 +1,4 @@
+import { escapeHtml, sanitizeCssLength } from '../../application/render/escape.js';
 import type { ComponentContext } from '../../interfaces/index.js';
 import { BodyComponent } from '../Component.js';
 
@@ -11,22 +12,24 @@ export class MjBody extends BodyComponent {
   public render(): string {
     const bgColor = this.getAttribute('background-color');
     const cssClass = this.getAttribute('css-class');
-    const bodyStyle = `word-spacing:normal;${bgColor ? `background-color:${bgColor};` : ''}`;
-    const divStyle = `word-spacing:normal;${bgColor ? `background-color:${bgColor};` : ''}`;
-    const classAttr = cssClass ? ` class="${cssClass}"` : '';
+    const bodyStyle = `word-spacing:normal;${bgColor ? `background-color:${escapeHtml(bgColor)};` : ''}`;
+    const divStyle = bodyStyle;
+    const classAttr = cssClass ? ` class="${escapeHtml(cssClass)}"` : '';
 
     const preview = this.globalData.preview;
     const previewDiv = preview
-      ? `<div style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${preview}</div>`
+      ? `<div style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${escapeHtml(preview)}</div>`
       : '';
 
     const content = this.renderChildren();
 
-    const ariaLabel = this.globalData.title ? ` aria-label="${this.globalData.title}"` : '';
+    const ariaLabel = this.globalData.title
+      ? ` aria-label="${escapeHtml(this.globalData.title)}"`
+      : '';
 
     return `      <body${classAttr} style="${bodyStyle}">
         ${previewDiv}
-        <div${ariaLabel} aria-roledescription="email" role="article" lang="${this.globalData.lang}" dir="${this.globalData.dir}" style="${divStyle}">
+        <div${ariaLabel} aria-roledescription="email" role="article" lang="${escapeHtml(this.globalData.lang)}" dir="${escapeHtml(this.globalData.dir)}" style="${divStyle}">
         ${content}
       </div>
       </body>`;
@@ -35,7 +38,7 @@ export class MjBody extends BodyComponent {
   protected getChildContext(): ComponentContext {
     return {
       ...this.context,
-      containerWidth: this.getAttribute('width', '600px')
+      containerWidth: sanitizeCssLength(this.getAttribute('width', '600px'), '600px')
     };
   }
 }

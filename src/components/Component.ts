@@ -1,4 +1,5 @@
 import { getDirectional, type Side } from '../application/render/attributes.js';
+import { escapeComment } from '../application/render/escape.js';
 import type { ChildProps, ComponentContext, GlobalData, MjmlNode } from '../interfaces/index.js';
 
 /**
@@ -23,6 +24,36 @@ export interface BodyComponentInit {
   globalData: GlobalData;
   props: ChildProps;
   renderNode: RenderNodeFn;
+}
+
+/**
+ * @description A node is renderable as an element when it is not a comment
+ * pseudo-node. Comment pseudo-nodes carry `comment` and have an empty
+ * `tagName`.
+ */
+export function isRenderableNode(node: MjmlNode): boolean {
+  return node.tagName !== '' || node.comment === undefined;
+}
+
+/** Render a comment pseudo-node as an HTML comment, safely. */
+export function renderCommentNode(node: MjmlNode): string {
+  return `<!--${escapeComment(node.comment ?? '')}-->`;
+}
+
+/**
+ * @description Compute the `ChildProps` for each renderable (non-comment)
+ * child of a node list, aligned by index. Comment nodes are skipped so
+ * `first`/`last`/`index`/`nonRawSiblings` always describe the element flow.
+ */
+export function buildChildProps(nodes: MjmlNode[]): ChildProps[] {
+  const renderable = nodes.filter(isRenderableNode);
+  return renderable.map((_, i) => ({
+    first: i === 0,
+    last: i === renderable.length - 1,
+    index: i,
+    sibling: renderable.length,
+    nonRawSiblings: renderable.length
+  }));
 }
 
 /**
@@ -74,26 +105,25 @@ export abstract class BodyComponent {
 
   /**
    * Render all children, delegating to the engine's `renderNode` function.
-   * Each child receives appropriate `first/last/index/sibling` props and
-   * the context from `getChildContext()`. Comment nodes are skipped.
-   * `nonRawSiblings` excludes comment nodes (used for column width math).
+   * Comment nodes are emitted as HTML comments when `keepComments` is set
+   * (the default), and never affect the `first`/`last`/`index` props of the
+   * element children around them.
    */
   protected renderChildren(children?: MjmlNode[]): string {
     const nodes = children ?? this.children;
     const childContext = this.getChildContext();
-    const nonRaw = nodes.filter((n) => n.tagName !== '' || n.comment === undefined).length;
+    const propsList = buildChildProps(nodes);
     const parts: string[] = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const child = nodes[i]!;
-      if (child.tagName === '' && child.comment !== undefined) continue;
-      const childProps: ChildProps = {
-        first: i === 0,
-        last: i === nodes.length - 1,
-        index: i,
-        sibling: nodes.length,
-        nonRawSiblings: nonRaw
-      };
-      parts.push(this.renderNode(child, childContext, this.globalData, childProps));
+    let propIndex = 0;
+    for (const child of nodes) {
+      if (!isRenderableNode(child)) {
+        if (this.globalData.keepComments && child.comment !== undefined) {
+          parts.push(renderCommentNode(child));
+        }
+        continue;
+      }
+      parts.push(this.renderNode(child, childContext, this.globalData, propsList[propIndex]!));
+      propIndex += 1;
     }
     return parts.join('');
   }

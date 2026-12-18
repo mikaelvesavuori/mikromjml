@@ -1,4 +1,5 @@
 import type { GlobalData } from '../../interfaces/index.js';
+import { escapeHtml, sanitizeCssUrl, sanitizeStyleValue } from './escape.js';
 
 /**
  * @description Build the complete HTML document by wrapping rendered body
@@ -13,11 +14,14 @@ export function buildSkeleton(content: string, data: GlobalData): string {
   const mediaQueriesTags = buildMediaQueriesTags(data.mediaQueries, data.breakpoint);
   const styleTags = buildStyleTags(data.style);
   const headRaw = data.headRaw.length > 0 ? data.headRaw.join('\n') : '';
+  const lang = escapeHtml(data.lang);
+  const dir = escapeHtml(data.dir);
+  const title = escapeHtml(data.title);
 
   return `<!doctype html>
-<html lang="${data.lang}" dir="${data.dir}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="${lang}" dir="${dir}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
   <head>
-    <title>${data.title}</title>
+    <title>${title}</title>
     <!--[if !mso]><!-->
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!--<![endif]-->
@@ -78,9 +82,9 @@ function buildFontsTags(
   }
   if (used.length === 0) return '';
   const links = used
-    .map((url) => `      <link href="${url}" rel="stylesheet" type="text/css">`)
+    .map((url) => `      <link href="${escapeHtml(url)}" rel="stylesheet" type="text/css">`)
     .join('\n');
-  const imports = used.map((url) => `      @import url(${url});`).join('\n');
+  const imports = used.map((url) => `      @import url(${sanitizeCssUrl(url)});`).join('\n');
   return `<!--[if !mso]><!-->
 ${links}
       <style type="text/css">
@@ -96,16 +100,17 @@ ${imports}
 function buildMediaQueriesTags(mediaQueries: Record<string, string>, breakpoint: string): string {
   const classNames = Object.keys(mediaQueries);
   if (classNames.length === 0) return '';
+  const bp = sanitizeStyleValue(breakpoint);
   const rules = classNames.map((cn) => `      .${cn} { ${mediaQueries[cn]} }`).join('\n');
   const mozRules = classNames
     .map((cn) => `      .moz-text-html .${cn} { ${mediaQueries[cn]} }`)
     .join('\n');
   return `<style type="text/css">
-    @media only screen and (min-width:${breakpoint}) {
+    @media only screen and (min-width:${bp}) {
 ${rules}
     }
   </style>
-  <style media="screen and (min-width:${breakpoint})">
+  <style media="screen and (min-width:${bp})">
 ${mozRules}
   </style>`;
 }

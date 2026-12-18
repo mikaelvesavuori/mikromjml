@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../application/render/escape.js';
 import { BodyComponent } from '../Component.js';
 
 const DEFAULT_FONT_FAMILY = 'Ubuntu, Helvetica, Arial, sans-serif';
@@ -17,7 +18,7 @@ export class MjText extends BodyComponent {
   public render(): string {
     const style = this.buildStyle();
     const cssClass = this.getAttribute('css-class');
-    const classAttr = cssClass ? ` class="${cssClass}"` : '';
+    const classAttr = cssClass ? ` class="${escapeHtml(cssClass)}"` : '';
     const content = this.content || '';
 
     return `<div${classAttr} style="${style}">${content}</div>`;
@@ -44,7 +45,7 @@ export class MjText extends BodyComponent {
 
     return Object.entries(parts)
       .filter(([, v]) => v !== '')
-      .map(([k, v]) => `${k}:${v}`)
+      .map(([k, v]) => `${k}:${escapeHtml(v)}`)
       .join(';');
   }
 }

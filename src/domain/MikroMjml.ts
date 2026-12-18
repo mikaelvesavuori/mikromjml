@@ -7,6 +7,7 @@ import {
 import { buildSkeleton } from '../application/render/skeleton.js';
 import { validateMjml } from '../application/validate/Validator.js';
 import type { RenderNodeFn } from '../components/Component.js';
+import { isRenderableNode, renderCommentNode } from '../components/Component.js';
 import { bodyComponents, headComponents } from '../components/registry.js';
 import { MalformedMjmlError, ValidationError } from '../errors/errors.js';
 import type {
@@ -41,7 +42,8 @@ function createGlobalData(options?: MjmlOptions): GlobalData {
     title: '',
     forceOWADesktop: false,
     lang: 'und',
-    dir: 'auto'
+    dir: 'auto',
+    keepComments: true
   };
 }
 
@@ -64,6 +66,7 @@ export class MikroMjml {
     const globalData = createGlobalData(options);
     const validationLevel = options?.validationLevel ?? 'soft';
     const keepComments = options?.keepComments ?? true;
+    globalData.keepComments = keepComments;
 
     // Parse input into AST.
     let ast: MjmlNode;
@@ -111,7 +114,9 @@ export class MikroMjml {
 
     // Render <mj-body>.
     const renderNode: RenderNodeFn = (node, context, gd, props) => {
-      if (node.tagName === '' && node.comment !== undefined) return '';
+      if (!isRenderableNode(node)) {
+        return gd.keepComments ? renderCommentNode(node) : '';
+      }
       const attrs = resolveAttributes(node, gd);
       const ComponentClass = bodyComponents[node.tagName];
       if (!ComponentClass) return '';
@@ -146,7 +151,7 @@ export class MikroMjml {
 
   private processHead(mjHead: MjmlNode, globalData: GlobalData): void {
     for (const child of mjHead.children ?? []) {
-      if (child.tagName === '' && child.comment !== undefined) continue;
+      if (!isRenderableNode(child)) continue;
       const attrs = resolveAttributes(child, globalData);
       const ComponentClass = headComponents[child.tagName];
       if (!ComponentClass) continue;

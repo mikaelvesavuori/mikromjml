@@ -1,9 +1,11 @@
+import { escapeHtml, safeUrl } from '../../application/render/escape.js';
 import { BodyComponent } from '../Component.js';
 
 /**
  * @description `<mj-image>` — a responsive image. Supports src, alt, href,
- * target, rel, width, align, border, border-radius, padding, title, height,
- * fluid-on-mobile, and css-class.
+ * target, rel, align, border, border-radius, padding, title, and css-class.
+ * Per the documented v1 scope it renders without `width`/`height` attributes
+ * or `fluid-on-mobile` handling.
  */
 export class MjImage extends BodyComponent {
   public render(): string {
@@ -21,9 +23,9 @@ export class MjImage extends BodyComponent {
 
     const tdStyle = [
       'font-size:0px',
-      padding ? `padding:${padding}` : '',
+      padding ? `padding:${escapeHtml(padding)}` : '',
       'word-break:break-word',
-      `text-align:${align}`
+      `text-align:${escapeHtml(align)}`
     ]
       .filter(Boolean)
       .join(';');
@@ -35,19 +37,19 @@ export class MjImage extends BodyComponent {
       'outline:none',
       'text-decoration:none',
       'display:block',
-      borderRadius ? `border-radius:${borderRadius}` : '',
-      border ? `border:${border}` : ''
+      borderRadius ? `border-radius:${escapeHtml(borderRadius)}` : '',
+      border ? `border:${escapeHtml(border)}` : ''
     ]
       .filter(Boolean)
       .join(';');
 
-    const img = `<img src="${src}" alt="${alt}"${title ? ` title="${title}"` : ''} style="${imgStyle}" />`;
+    const img = `<img src="${safeUrl(src, { allowDataImage: true })}" alt="${escapeHtml(alt)}"${title ? ` title="${escapeHtml(title)}"` : ''} style="${imgStyle}" />`;
 
     const inner = href
-      ? `<a href="${href}"${target ? ` target="${target}"` : ''}${rel ? ` rel="${rel}"` : ''} style="text-decoration:none;">${img}</a>`
+      ? `<a href="${safeUrl(href)}"${target ? ` target="${escapeHtml(target)}"` : ''}${rel ? ` rel="${escapeHtml(rel)}"` : ''} style="text-decoration:none;">${img}</a>`
       : img;
 
-    return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0;"${cssClass ? ` class="${cssClass}"` : ''}>
+    return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;border-spacing:0;"${cssClass ? ` class="${escapeHtml(cssClass)}"` : ''}>
       <tr><td style="${tdStyle}">${inner}</td></tr>
     </table>`;
   }

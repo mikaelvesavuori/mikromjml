@@ -24,6 +24,32 @@ export interface ParseOptions {
   keepComments: boolean;
 }
 
+const XML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'"
+};
+
+/**
+ * @description Decode the five predefined XML entities and numeric character
+ * references (`&#NN;` / `&#xHH;`) in an attribute value. Unknown entities are
+ * left untouched. Decoded values are re-escaped by the renderer on output, so
+ * the round trip is lossless.
+ */
+export function decodeXmlEntities(value: string): string {
+  return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, body: string) => {
+    if (body.startsWith('#')) {
+      const isHex = body[1] === 'x' || body[1] === 'X';
+      const codePoint = Number.parseInt(body.slice(isHex ? 2 : 1), isHex ? 16 : 10);
+      if (Number.isNaN(codePoint) || codePoint > 0x10ffff) return match;
+      return String.fromCodePoint(codePoint);
+    }
+    return XML_ENTITIES[body] ?? match;
+  });
+}
+
 /**
  * @description Parse an MJML string into an AST tree of `MjmlNode`s.
  * Throws `ParseError` if the XML cannot be tokenised at all.
@@ -235,14 +261,14 @@ class XmlParser {
   private parseAttributes(): Record<string, string> {
     const attrs: Record<string, string> = {};
     for (;;) {
-      this.skipInlineWhitespace();
+      this.skipWhitespace();
       if (this.peek() === '>' || this.peek() === '/' || this.peek() === '') break;
       const name = this.readAttrName();
       if (name === '') break;
-      this.skipInlineWhitespace();
+      this.skipWhitespace();
       if (this.peek() === '=') {
         this.pos += 1;
-        this.skipInlineWhitespace();
+        this.skipWhitespace();
         const value = this.readAttrValue();
         attrs[name] = value;
       } else {
@@ -295,16 +321,16 @@ class XmlParser {
       }
       const value = this.xml.slice(start, this.pos);
       if (this.pos < this.xml.length) this.pos += 1; // consume closing quote
-      return value;
+      return decodeXmlEntities(value);
     }
     // Unquoted value
-    const start = this.pos;
+    const end = this.pos;
     while (this.pos < this.xml.length) {
       const c = this.xml[this.pos]!;
       if (c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '>') break;
       this.pos += 1;
     }
-    return this.xml.slice(start, this.pos);
+    return decodeXmlEntities(this.xml.slice(end, this.pos));
   }
 
   private parseClosingTag(): string {
@@ -320,6 +346,7 @@ class XmlParser {
   }
 
   private parseComment(children: MjmlNode[]): void {
+    const startLine = this.line;
     this.pos += 4; // consume '<!--'
     const end = this.xml.indexOf('-->', this.pos);
     if (end === -1) {
@@ -329,7 +356,7 @@ class XmlParser {
     this.updateLine(text);
     this.pos = end + 3; // consume '-->'
     if (this.keepComments) {
-      children.push({ tagName: '', attributes: {}, comment: text, line: this.line });
+      children.push({ tagName: '', attributes: {}, comment: text, line: startLine });
     }
   }
 
@@ -342,18 +369,6 @@ class XmlParser {
   }
 
   private skipWhitespace(): void {
-    while (this.pos < this.xml.length) {
-      const ch = this.xml[this.pos]!;
-      if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
-        if (ch === '\n') this.line += 1;
-        this.pos += 1;
-      } else {
-        break;
-      }
-    }
-  }
-
-  private skipInlineWhitespace(): void {
     while (this.pos < this.xml.length) {
       const ch = this.xml[this.pos]!;
       if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {

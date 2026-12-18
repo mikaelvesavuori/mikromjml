@@ -1,8 +1,9 @@
+import { escapeHtml } from '../../application/render/escape.js';
 import { BodyComponent } from '../Component.js';
 
 /**
  * @description `<mj-spacer>` — empty vertical space. Supports height,
- * css-class, vertical-align, container-background-color, and padding.
+ * css-class, vertical-align, and padding.
  */
 export class MjSpacer extends BodyComponent {
   public render(): string {
@@ -11,7 +12,7 @@ export class MjSpacer extends BodyComponent {
     const vAlign = this.getAttribute('vertical-align', 'top');
     const padding = this.buildPadding();
 
-    return `<div${cssClass ? ` class="${cssClass}"` : ''} style="height:${height};line-height:${height};vertical-align:${vAlign};padding:${padding};">&nbsp;</div>`;
+    return `<div${cssClass ? ` class="${escapeHtml(cssClass)}"` : ''} style="height:${escapeHtml(height)};line-height:${escapeHtml(height)};vertical-align:${escapeHtml(vAlign)};padding:${escapeHtml(padding)};">&nbsp;</div>`;
   }
 
   private buildPadding(): string {
